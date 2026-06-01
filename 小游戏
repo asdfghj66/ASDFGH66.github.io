@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发达水库渔村 - 趣味捕鱼</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #87CEEB 0%, #a0d8ff 100%);
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            cursor: crosshair;
+        }
+
+        .game-container {
+            width: 1000px;
+            height: 650px;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: 6px solid #4a8cff;
+        }
+
+        /* 天空背景 */
+        .sky {
+            width: 100%;
+            height: 250px;
+            background: linear-gradient(to bottom, #ff9a9e 0%, #fecfef 20%, #a0d8ff 60%, #87CEEB 100%);
+            position: relative;
+        }
+
+        /* 太阳 */
+        .sun {
+            position: absolute;
+            top: 30px;
+            right: 80px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #fff700 0%, #ff9500 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(255, 200, 0, 0.6);
+        }
+
+        /* 云朵 */
+        .cloud {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            opacity: 0.9;
+            animation: float 20s infinite ease-in-out;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+        }
+
+        .cloud1 {
+            width: 100px;
+            height: 40px;
+            top: 50px;
+            left: 100px;
+        }
+        .cloud1::before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 15px;
+        }
+        .cloud1::after {
+            width: 60px;
+            height: 45px;
+            top: -20px;
+            left: 45px;
+        }
+
+        .cloud2 {
+            width: 80px;
+            height: 35px;
+            top: 80px;
+            left: 400px;
+            animation-delay: -5s;
+        }
+        .cloud2::before {
+            width: 40px;
+            height: 40px;
+            top: -20px;
+            left: 10px;
+        }
+        .cloud2::after {
+            width: 50px;
+            height: 38px;
+            top: -18px;
+            left: 35px;
+        }
+
+        .cloud3 {
+            width: 120px;
+            height: 45px;
+            top: 40px;
+            right: 200px;
+            animation-delay: -10s;
+        }
+        .cloud3::before {
+            width: 60px;
+            height: 55px;
+            top: -30px;
+            left: 20px;
+        }
+        .cloud3::after {
+            width: 70px;
+            height: 50px;
+            top: -25px;
+            left: 55px;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(30px); }
+        }
+
+        /* 远山 */
+        .mountains {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 120px;
+        }
+
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            width: 0;
+            height: 0;
+            border-style: solid;
+        }
+
+        .mountain1 {
+            left: 0;
+            border-width: 0 150px 100px 150px;
+            border-color: transparent transparent #6b8e23 transparent;
+        }
+
+        .mountain2 {
+            left: 200px;
+            border-width: 0 200px 120px 200px;
+            border-color: transparent transparent #556b2f transparent;
+        }
+
+        .mountain3 {
+            left: 500px;
+            border-width: 0 180px 90px 180px;
+            border-color: transparent transparent #6b8e23 transparent;
+        }
+
+        .mountain4 {
+            right: 0;
+            border-width: 0 220px 110px 220px;
+            border-color: transparent transparent #556b2f transparent;
+        }
+
+        /* 岸边 */
+        .bank {
+            position: absolute;
+            bottom: 380px;
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(to bottom, #8b7355 0%, #6b5344 100%);
+            z-index: 10;
+        }
+
+        .grass {
+            position: absolute;
+            bottom: 420px;
+            width: 100%;
+            height: 30px;
+            background: linear-gradient(to bottom, #2ecc71 0%, #27ae60 100%);
+            border-radius: 15px 15px 0 0;
+            z-index: 11;
+        }
+
+        /* 水面 */
+        .water {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, #3498db 0%, #2980b9 50%, #1a5276 100%);
+            position: relative;
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        /* 水面波纹 */
+        .wave {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 200%;
+            height: 20px;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C347.52,36.08,416.38,64,475.83,64c62.79,0,119.41-28.32,174.15-50.88,54.82-22.53,107.54-36.41,158.83-36.81,60.11-.45,124.73,14.71,184.12,38.83,59.37,24.12,116.88,54.24,177.18,54.24,69.35,0,133.8-31.96,191.89-60.8,57.09-28.85,114.03-57.84,177.18-57.84,58.09,0,114.16,27.12,171.62,56.32,57.46,29.2,114.3,58.63,175.94,58.63,76.87,0,139.5-38.13,197.4-64.13V0Z"></path></svg>');
+            background-size: 1200px 100%;
+            animation: wave 10s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* 水草 */
+        .seaweed {
+            position: absolute;
+            bottom: 0;
+            width: 20px;
+            height: 80px;
+            background: linear-gradient(to top, #1e8449 0%, #27ae60 100%);
+            border-radius: 10px 10px 0 0;
+            animation: sway 3s infinite ease-in-out;
+            transform-origin: bottom;
+        }
+
+        .seaweed1 { left: 50px; height: 100px; animation-delay: 0s; }
+        .seaweed2 { left: 150px; height: 70px; animation-delay: 0.5s; }
+        .seaweed3 { left: 300px; height: 90px; animation-delay: 1s; }
+        .seaweed4 { right: 200px; height: 85px; animation-delay: 1.5s; }
+        .seaweed5 { right: 80px; height: 110px; animation-delay: 2s; }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* ==================== 可爱小渔网（加大版） ==================== */
+        .fishing-net {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.5);
+        }
+
+        .net-frame {
+            position: absolute;
+            width: 120px;
+            height: 90px;
+            border: 5px solid #8b4513;
+            border-radius: 50% 50% 50% 50%;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .net-mesh {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 110px;
+            height: 80px;
+            background: 
+                linear-gradient(90deg, transparent 49%, #8b4513 49%, #8b4513 51%, transparent 51%),
+                linear-gradient(0deg, transparent 49%, #8b4513 49%, #8b4513 51%, transparent 51%);
+            background-size: 15px 15px;
+            border-radius: 50% 50% 50% 50%;
+        }
+
+        .net-handle {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 10px;
+            height: 45px;
+            background: linear-gradient(to bottom, #8b4513 0%, #a0522d 100%);
+            border-radius: 5px;
+        }
+
+        /* 渔网下落动画 */
+        @keyframes netDrop {
+            0% {
+                opacity: 0;
+                transform: translateY(-100px) scale(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.8);
+            }
+        }
+
+        /* ==================== SVG整体鱼形象 ==================== */
+        .fish {
+            position: absolute;
+            cursor: pointer;
+            z-index: 20;
+            transition: transform 0.2s ease;
+        }
+
+        .fish:hover {
+            transform: scale(1.15);
+            filter: brightness(1.1);
+        }
+
+        /* 信息面板 */
+        .info-panel {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 200;
+        }
+
+        .info-panel h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .info-panel p {
+            color: #34495e;
+            font-size: 16px;
+            margin: 5px 0;
+        }
+
+        .fish-count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        /* 钓到鱼弹窗 */
+        .fish-caught-pop {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 300;
+            display: none;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: translate(-50%, -50%) scale(0); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .fish-image {
+            width: 180px;
+            height: 120px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .fish-name {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        /* 抽奖弹窗 */
+        .lottery-pop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 400;
+        }
+
+        .lottery-content {
+            background: linear-gradient(to bottom, #fff 0%, #f8f9fa 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.4s ease;
+        }
+
+        .lottery-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin-bottom: 25px;
+        }
+
+        .prize-result {
+            font-size: 22px;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f1f2f6;
+            border-radius: 10px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            background: linear-gradient(to bottom, #4a8cff 0%, #3498db 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: linear-gradient(to bottom, #3498db 0%, #2980b9 100%);
+            transform: translateY(-2px);
+        }
+
+        /* 遮罩层 */
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 250;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <!-- 天空场景 -->
+        <div class="sky">
+            <div class="sun"></div>
+            <div class="cloud cloud1"></div>
+            <div class="cloud cloud2"></div>
+            <div class="cloud cloud3"></div>
+            
+            <div class="mountains">
+                <div class="mountain mountain1"></div>
+                <div class="mountain mountain2"></div>
+                <div class="mountain mountain3"></div>
+                <div class="mountain mountain4"></div>
+            </div>
+        </div>
+
+        <!-- 岸边 -->
+        <div class="grass"></div>
+        <div class="bank"></div>
+
+        <!-- 水面 -->
+        <div class="water" id="water">
+            <div class="wave"></div>
+            <div class="seaweed seaweed1"></div>
+            <div class="seaweed seaweed2"></div>
+            <div class="seaweed seaweed3"></div>
+            <div class="seaweed seaweed4"></div>
+            <div class="seaweed seaweed5"></div>
+            
+            <!-- 可爱小渔网（加大版） -->
+            <div class="fishing-net" id="fishingNet">
+                <div class="net-frame">
+                    <div class="net-mesh"></div>
+                </div>
+                <div class="net-handle"></div>
+            </div>
+        </div>
+
+        <!-- 信息面板 -->
+        <div class="info-panel">
+            <h3>🎣 发达水库渔村</h3>
+            <p>已捕到鱼：<span class="fish-count" id="fishCount">0</span>/10</p>
+            <p>集齐10条即可参与幸运抽奖！</p>
+            <p style="font-size:14px;color:#7f8c8d;">点击水面任意位置撒网捕鱼</p>
+        </div>
+
+        <!-- 钓到鱼弹窗 -->
+        <div class="overlay" id="overlay"></div>
+        <div class="fish-caught-pop" id="fishCaughtPop">
+            <div class="fish-image" id="fishImage"></div>
+            <div class="fish-name" id="fishName"></div>
+            <button class="btn" onclick="closeFishPop()">继续捕鱼</button>
+        </div>
+
+        <!-- 抽奖弹窗 -->
+        <div class="lottery-pop" id="lotteryPop">
+            <div class="lottery-content">
+                <div class="lottery-title">🎉 渔村幸运大抽奖 🎉</div>
+                <div class="prize-result" id="prizeResult"></div>
+                <button class="btn" onclick="closeLotteryPop()">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let fishCount = 0;
+        let isFishing = false;
+        const gameContainer = document.getElementById('gameContainer');
+        const water = document.getElementById('water');
+        const fishCountDom = document.getElementById('fishCount');
+        const fishCaughtPop = document.getElementById('fishCaughtPop');
+        const fishImage = document.getElementById('fishImage');
+        const fishName = document.getElementById('fishName');
+        const overlay = document.getElementById('overlay');
+        const lotteryPop = document.getElementById('lotteryPop');
+        const prizeResult = document.getElementById('prizeResult');
+        const fishingNet = document.getElementById('fishingNet');
+        const fishArray = []; // 存储所有鱼的引用
+
+        // SVG鱼模板（有机整体设计）
+        const fishSVGTemplates = {
+            carp: `
+                <svg width="80" height="45" viewBox="0 0 80 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M75 22.5C75 32.165 62.5 40 47.5 40C32.5 40 5 32.165 5 22.5C5 12.835 32.5 5 47.5 5C62.5 5 75 12.835 75 22.5Z" fill="url(#carpGradient)"/>
+                    <path d="M5 22.5L0 15L0 30L5 22.5Z" fill="#d63031"/>
+                    <path d="M45 5C48 0 55 0 58 5" stroke="#d63031" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M45 40C48 45 55 45 58 40" stroke="#d63031" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="65" cy="20" r="4" fill="white"/>
+                    <circle cx="66" cy="19" r="2" fill="black"/>
+                    <circle cx="67" cy="18" r="0.8" fill="white"/>
+                    <ellipse cx="63" cy="27" rx="3" ry="2" fill="rgba(255,150,150,0.6)"/>
+                    <defs>
+                        <linearGradient id="carpGradient" x1="0" y1="0" x2="80" y2="45" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#ff7675"/>
+                            <stop offset="100%" stop-color="#d63031"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            `,
+            crucian: `
+                <svg width="70" height="40" viewBox="0 0 70 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M65 20C65 29 53 36 40 36C27 36 5 29 5 20C5 11 27 4 40 4C53 4 65 11 65 20Z" fill="url(#crucianGradient)"/>
+                    <path d="M5 20L0 13L0 27L5 20Z" fill="#bdc3c7"/>
+                    <path d="M38 4C41 0 47 0 50 4" stroke="#bdc3c7" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M38 36C41 40 47 40 50 36" stroke="#bdc3c7" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="56" cy="17" r="3.5" fill="white"/>
+                    <circle cx="57" cy="16" r="1.8" fill="black"/>
+                    <circle cx="58" cy="15" r="0.7" fill="white"/>
+                    <ellipse cx="54" cy="24" rx="2.5" ry="1.8" fill="rgba(255,180,180,0.5)"/>
+                    <defs>
+                        <linearGradient id="crucianGradient" x1="0" y1="0" x2="70" y2="40" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#f5f6fa"/>
+                            <stop offset="100%" stop-color="#bdc3c7"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            `,
+            bighead: `
+                <svg width="90" height="55" viewBox="0 0 90 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M85 27.5C85 39 68 48 50 48C32 48 5 39 5 27.5C5 16 32 7 50 7C68 7 85 16 85 27.5Z" fill="url(#bigheadGradient)"/>
+                    <path d="M5 27.5L0 18L0 37L5 27.5Z" fill="#0984e3"/>
+                    <path d="M48 7C52 0 60 0 64 7" stroke="#0984e3" stroke-width="3.5" stroke-linecap="round"/>
+                    <path d="M48 48C52 55 60 55 64 48" stroke="#0984e3" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="72" cy="24" r="4.5" fill="white"/>
+                    <circle cx="73" cy="23" r="2.2" fill="black"/>
+                    <circle cx="74" cy="22" r="0.9" fill="white"/>
+                    <ellipse cx="69" cy="32" rx="3.5" ry="2.2" fill="rgba(255,180,180,0.5)"/>
+                    <defs>
+                        <linearGradient id="bigheadGradient" x1="0" y1="0" x2="90" y2="55" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#74b9ff"/>
+                            <stop offset="100%" stop-color="#0984e3"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            `,
+            grasscarp: `
+                <svg width="75" height="42" viewBox="0 0 75 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M70 21C70 30.5 57 37.5 43 37.5C29 37.5 5 30.5 5 21C5 11.5 29 4.5 43 4.5C57 4.5 70 11.5 70 21Z" fill="url(#grasscarpGradient)"/>
+                    <path d="M5 21L0 14L0 28L5 21Z" fill="#00b894"/>
+                    <path d="M41 4.5C44 0 50 0 53 4.5" stroke="#00b894" stroke-width="2.8" stroke-linecap="round"/>
+                    <path d="M41 37.5C44 42 50 42 53 37.5" stroke="#00b894" stroke-width="2.8" stroke-linecap="round"/>
+                    <circle cx="60" cy="18" r="3.8" fill="white"/>
+                    <circle cx="61" cy="17" r="1.9" fill="black"/>
+                    <circle cx="62" cy="16" r="0.8" fill="white"/>
+                    <ellipse cx="58" cy="25" rx="2.8" ry="1.9" fill="rgba(255,180,180,0.5)"/>
+                    <defs>
+                        <linearGradient id="grasscarpGradient" x1="0" y1="0" x2="75" y2="42" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#55efc4"/>
+                            <stop offset="100%" stop-color="#00b894"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            `,
+            silvercarp: `
+                <svg width="65" height="32" viewBox="0 0 65 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M60 16C60 23 49 28 37 28C25 28 5 23 5 16C5 9 25 4 37 4C49 4 60 9 60 16Z" fill="url(#silvercarpGradient)"/>
+                    <path d="M5 16L0 10L0 22L5 16Z" fill="#dfe6e9"/>
+                    <path d="M35 4C38 0 43 0 46 4" stroke="#dfe6e9" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M35 28C38 32 43 32 46 28" stroke="#dfe6e9" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="51" cy="13" r="3.2" fill="white"/>
+                    <circle cx="52" cy="12" r="1.6" fill="black"/>
+                    <circle cx="53" cy="11" r="0.6" fill="white"/>
+                    <ellipse cx="49" cy="19" rx="2.2" ry="1.5" fill="rgba(255,180,180,0.4)"/>
+                    <defs>
+                        <linearGradient id="silvercarpGradient" x1="0" y1="0" x2="65" y2="32" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#dfe6e9"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            `
+        };
+
+        // 鱼类数据（大幅降低速度）
+        const fishTypes = [
+            {
+                class: 'carp',
+                name: '红鲤鱼',
+                description: '水库中最常见的吉祥鱼，寓意年年有余',
+                speed: 0.8,
+                svg: fishSVGTemplates.carp
+            },
+            {
+                class: 'crucian',
+                name: '鲫鱼',
+                description: '肉质鲜美的淡水鱼，适合做鲫鱼汤',
+                speed: 0.9,
+                svg: fishSVGTemplates.crucian
+            },
+            {
+                class: 'bighead',
+                name: '胖头鱼',
+                description: '发达水库招牌鱼，鱼头超大超鲜美',
+                speed: 0.7,
+                svg: fishSVGTemplates.bighead
+            },
+            {
+                class: 'grasscarp',
+                name: '草鱼',
+                description: '喜欢吃水草的大型鱼，肉质紧实',
+                speed: 0.85,
+                svg: fishSVGTemplates.grasscarp
+            },
+            {
+                class: 'silvercarp',
+                name: '白条鱼',
+                description: '游速极快的小鱼，炸着吃超香',
+                speed: 1.1,
+                svg: fishSVGTemplates.silvercarp
+            }
+        ];
+
+        // 奖品库
+        const prizes = [
+            '🥤 饮料兑换券一张',
+            '💰 消费满200减20元代金券',
+            '🥗 赠送特色凉菜一份',
+            '😔 很遗憾，本次没有抽到奖品',
+            '🎁 精美渔村小礼品一份'
+        ];
+
+        // 撒网捕鱼
+        function castNet(e) {
+            if (isFishing) return;
+            isFishing = true;
+
+            const rect = water.getBoundingClientRect();
+            const netX = e.clientX - rect.left - 60; // 渔网中心对齐点击位置（加大后调整）
+            const netY = e.clientY - rect.top - 60;
+
+            // 显示渔网并执行下落动画
+            fishingNet.style.left = netX + 'px';
+            fishingNet.style.top = netY + 'px';
+            fishingNet.style.animation = 'netDrop 0.6s ease forwards';
+
+            // 0.3秒后检查是否捕到鱼（渔网下落过程中）
+            setTimeout(() => {
+                const caughtFish = checkCatch(netX + 60, netY + 45); // 渔网中心位置（加大后调整）
+                
+                if (caughtFish) {
+                    // 捕到鱼了
+                    removeFish(caughtFish.element);
+                    fishCount++;
+                    fishCountDom.innerText = fishCount;
+                    
+                    setTimeout(() => {
+                        showFishCaughtPop(caughtFish.data);
+                        
+                        // 检查是否可以抽奖
+                        if (fishCount >= 10) {
+                            setTimeout(() => {
+                                startLottery();
+                            }, 1000);
+                        }
+                    }, 300);
+                } else {
+                    // 没捕到鱼
+                    setTimeout(() => {
+                        isFishing = false;
+                    }, 300);
+                }
+            }, 300);
+
+            // 动画结束后重置渔网
+            setTimeout(() => {
+                fishingNet.style.animation = 'none';
+                fishingNet.style.opacity = '0';
+                fishingNet.style.transform = 'scale(0.5)';
+                if (!isFishing) isFishing = false;
+            }, 600);
+        }
+
+        // 检查是否捕到鱼（扩大捕捉范围）
+        function checkCatch(netCenterX, netCenterY) {
+            const netRadius = 60; // 渔网半径从40增加到60，扩大50%
+            
+            for (let i = 0; i < fishArray.length; i++) {
+                const fish = fishArray[i];
+                const fishX = parseFloat(fish.style.left) + fish.offsetWidth / 2;
+                const fishY = parseFloat(fish.style.top) + fish.offsetHeight / 2;
+                
+                // 计算鱼和渔网中心的距离
+                const distance = Math.sqrt(
+                    Math.pow(netCenterX - fishX, 2) + 
+                    Math.pow(netCenterY - fishY, 2)
+                );
+                
+                if (distance < netRadius) {
+                    // 找到对应的鱼数据
+                    const fishData = fishTypes.find(f => f.class === fish.dataset.class);
+                    return { element: fish, data: fishData };
+                }
+            }
+            
+            return null;
+        }
+
+        // 创建SVG整体鱼
+        function createFish() {
+            const fish = document.createElement('div');
+            const randomFish = fishTypes[Math.floor(Math.random() * fishTypes.length)];
+            
+            fish.className = `fish ${randomFish.class}`;
+            fish.dataset.name = randomFish.name;
+            fish.dataset.class = randomFish.class;
+            fish.dataset.speed = randomFish.speed;
+            
+            // 插入SVG鱼（有机整体）
+            fish.innerHTML = randomFish.svg;
+            
+            // 随机初始位置
+            const left = Math.random() * (water.offsetWidth - 100);
+            const top = Math.random() * (water.offsetHeight - 100) + 30;
+            fish.style.left = left + 'px';
+            fish.style.top = top + 'px';
+            
+            // 初始化运动参数（平滑运动算法）
+            fish.dataset.x = left;
+            fish.dataset.y = top;
+            fish.dataset.targetX = Math.random() * (water.offsetWidth - 100);
+            fish.dataset.targetY = Math.random() * (water.offsetHeight - 100) + 30;
+            fish.dataset.progress = 0;
+            
+            // 随机朝向
+            if (parseFloat(fish.dataset.targetX) < left) {
+                fish.style.transform = 'scaleX(-1)';
+            }
+            
+            water.appendChild(fish);
+            fishArray.push(fish);
+            
+            // 延长鱼的存活时间从12秒到20秒
+            setTimeout(() => {
+                removeFish(fish);
+            }, 20000);
+        }
+
+        // 移除鱼
+        function removeFish(fish) {
+            const index = fishArray.indexOf(fish);
+            if (index > -1) {
+                fishArray.splice(index, 1);
+            }
+            if (fish.parentNode) {
+                water.removeChild(fish);
+            }
+        }
+
+        // 贝塞尔曲线平滑运动算法（进一步降低速度）
+        function updateFishMovement() {
+            fishArray.forEach(fish => {
+                let x = parseFloat(fish.dataset.x);
+                let y = parseFloat(fish.dataset.y);
+                let targetX = parseFloat(fish.dataset.targetX);
+                let targetY = parseFloat(fish.dataset.targetY);
+                let progress = parseFloat(fish.dataset.progress);
+                const speed = parseFloat(fish.dataset.speed) * 0.0025; // 速度再降低37.5%
+                
+                // 更新进度
+                progress += speed;
+                
+                if (progress >= 1) {
+                    // 到达目标点，生成新目标
+                    progress = 0;
+                    targetX = Math.random() * (water.offsetWidth - 100);
+                    targetY = Math.random() * (water.offsetHeight - 100) + 30;
+                    
+                    // 更新朝向
+                    if (targetX < x) {
+                        fish.style.transform = 'scaleX(-1)';
+                    } else {
+                        fish.style.transform = 'scaleX(1)';
+                    }
+                    
+                    fish.dataset.targetX = targetX;
+                    fish.dataset.targetY = targetY;
+                }
+                
+                // 贝塞尔曲线插值计算
+                const newX = x + (targetX - x) * progress;
+                const newY = y + (targetY - y) * progress;
+                
+                // 应用新位置
+                fish.style.left = newX + 'px';
+                fish.style.top = newY + 'px';
+                
+                fish.dataset.progress = progress;
+            });
+            
+            requestAnimationFrame(updateFishMovement);
+        }
+
+        // 显示钓到鱼弹窗
+        function showFishCaughtPop(fishData) {
+            // 创建完整的鱼图像
+            fishImage.innerHTML = '';
+            const fishImg = document.createElement('div');
+            fishImg.innerHTML = fishData.svg;
+            fishImg.style.transform = 'scale(2)';
+            fishImage.appendChild(fishImg);
+            
+            fishName.innerText = `恭喜捕到：${fishData.name}！`;
+            
+            overlay.style.display = 'block';
+            fishCaughtPop.style.display = 'block';
+            isFishing = false;
+        }
+
+        // 关闭钓到鱼弹窗
+        function closeFishPop() {
+            overlay.style.display = 'none';
+            fishCaughtPop.style.display = 'none';
+        }
+
+        // 开始抽奖
+        function startLottery() {
+            closeFishPop();
+            
+            // 随机抽取奖品
+            const randomPrize = prizes[Math.floor(Math.random() * prizes.length)];
+            prizeResult.innerText = randomPrize;
+            
+            lotteryPop.style.display = 'flex';
+            
+            // 重置计数
+            fishCount = 0;
+            fishCountDom.innerText = fishCount;
+        }
+
+        // 关闭抽奖弹窗
+        function closeLotteryPop() {
+            lotteryPop.style.display = 'none';
+        }
+
+        // 初始化游戏
+        function initGame() {
+            // 监听水面点击事件
+            water.addEventListener('click', castNet);
+            
+            // 启动鱼群游动循环
+            updateFishMovement();
+            
+            // 增加鱼的生成频率从2秒到1.2秒
+            setInterval(createFish, 1200);
+
+            // 初始生成更多鱼从4条到7条
+            for (let i = 0; i < 7; i++) {
+                setTimeout(createFish, i * 400);
+            }
+        }
+
+        // 启动游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
